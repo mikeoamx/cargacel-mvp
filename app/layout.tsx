@@ -13,7 +13,7 @@ const spaceGrotesk = Space_Grotesk({
 })
 
 export const metadata: Metadata = {
-    title: 'CargaCel MVP',
+    title: 'CargaKey MVP',
     description: 'Cobra gasolina con número de celular',
 }
 

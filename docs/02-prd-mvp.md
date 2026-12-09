@@ -8,10 +8,10 @@ Validar en **3–5 estaciones piloto durante 4 semanas** que el cobro por númer
 
 | Rol | Herramienta |
 |---|---|
-| Despachador | App Android "CargaCel Bomba" (celular o terminal Android de mano) |
-| Gerente / dueño de estación | Portal web "CargaCel Estación" |
+| Despachador | App Android "CargaKey Bomba" (celular o terminal Android de mano) |
+| Gerente / dueño de estación | Portal web "CargaKey Estación" |
 | Cliente | App de su banco con CoDi (no instala nada) + ticket por SMS/WhatsApp |
-| Operación CargaCel | Panel interno (alta de estaciones, soporte) |
+| Operación CargaKey | Panel interno (alta de estaciones, soporte) |
 
 ## Alcance (dentro del MVP)
 
@@ -46,7 +46,7 @@ Validar en **3–5 estaciones piloto durante 4 semanas** que el cobro por númer
 | HU-04 | Como gerente, quiero ver mi corte por turno | El corte cuadra al 100 % con las confirmaciones del banco del día |
 | HU-05 | Como gerente, quiero documentar contingencias | Cada contingencia guarda fecha, hora, bomba, despachador, causa y medio de pago usado |
 | HU-06 | Como cliente, quiero facturar sin buscar el ticket | El enlace del SMS/WhatsApp genera el CFDI en ≤ 3 pasos |
-| HU-07 | Como dueño, quiero que el dinero llegue a mi cuenta | Los cobros se abonan a la CLABE de la estación validada en CoDi; CargaCel no recibe fondos |
+| HU-07 | Como dueño, quiero que el dinero llegue a mi cuenta | Los cobros se abonan a la CLABE de la estación validada en CoDi; CargaKey no recibe fondos |
 
 ## Requisitos no funcionales
 

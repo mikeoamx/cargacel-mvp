@@ -35,7 +35,7 @@ Que pagar gasolina sea tan simple como **decir tu número de celular**, y que la
 
 ## Propuesta de valor
 
-| Para | CargaCel ofrece |
+| Para | CargaKey ofrece |
 |---|---|
 | Cliente | Pagar con su número de celular desde la app de su banco, sin entregar tarjeta; factura en 2 toques |
 | Gasolinera | Cumplir la ley con un celular Android; menos comisión que tarjeta; dinero directo a su cuenta; conciliación automática y bitácora de contingencias |
@@ -48,5 +48,5 @@ Que pagar gasolina sea tan simple como **decir tu número de celular**, y que la
 | H1 | Los clientes aceptan pagar con una solicitud CoDi en su app bancaria | ≥ 70 % de solicitudes autorizadas |
 | H2 | El cobro es suficientemente rápido para la bomba | Mediana ≤ 45 s desde captura hasta confirmación |
 | H3 | Las gasolineras pagan por la solución | ≥ 3 de 5 estaciones piloto firman al terminar el piloto |
-| H4 | Una parte relevante del efectivo se mueve a CargaCel | ≥ 10 % de las ventas de la estación piloto en el mes 3 |
+| H4 | Una parte relevante del efectivo se mueve a CargaKey | ≥ 10 % de las ventas de la estación piloto en el mes 3 |
 | H5 | Los clientes sin CoDi activado lo activan o usan el QR alterno | ≤ 25 % de fallback a efectivo/tarjeta |

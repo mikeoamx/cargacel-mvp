@@ -1,57 +1,10 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Por defecto, solo el servidor (Admin SDK) puede escribir
+    // Todo pasa por la API (Admin SDK, que no usa estas reglas). El navegador no lee ni escribe
+    // directo: hay hashes de PIN y de celular, RFC y llaves de tarjetas que no deben ser públicos.
     match /{document=**} {
-      allow read: if true;
-      allow write: if false;
-    }
-
-    // Eventos: solo inserción, nunca actualización ni eliminación
-    match /eventos/{eventoId} {
-      allow read: if true;
-      allow create: if true;
-      allow update, delete: if false;
-    }
-
-    // Cobros: lecturas públicas (para tiempo real), escrituras solo servidor
-    match /cobros/{cobroId} {
-      allow read: if true;
-      allow write: if false;
-    }
-
-    // Estaciones y subcolecciones
-    match /estaciones/{estacionId} {
-      allow read: if true;
-      allow write: if false;
-
-      match /bombas/{bombaId} {
-        allow read: if true;
-        allow write: if false;
-      }
-
-      match /despachadores/{despachadorId} {
-        allow read: if true;
-        allow write: if false;
-      }
-
-      match /turnos/{turnoId} {
-        allow read: if true;
-        allow write: if false;
-      }
-    }
-
-    // Contingencias
-    match /contingencias/{contingenciaId} {
-      allow read: if true;
-      allow create: if true;
-      allow update, delete: if false;
-    }
-
-    // Clientes fiscales
-    match /clientesFiscales/{celularHash} {
-      allow read: if true;
-      allow write: if false;
+      allow read, write: if false;
     }
   }
 }

@@ -1,29 +1,11 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { db } from '@/lib/firebase/admin'
+import { NextResponse } from 'next/server'
+import { idValido, ruta } from '@/lib/servidor/api'
+import { expirarSiVencido, leerCobro, vistaCobro } from '@/lib/servidor/cobros'
 
-export async function GET(
-    request: NextRequest,
-    { params }: { params: { id: string } }
-) {
-    try {
-        const cobroDoc = await db.collection('cobros').doc(params.id).get()
+export const dynamic = 'force-dynamic'
 
-        if (!cobroDoc.exists) {
-            return NextResponse.json(
-                { error: 'Cobro no encontrado' },
-                { status: 404 }
-            )
-        }
-
-        return NextResponse.json({
-            id: cobroDoc.id,
-            ...cobroDoc.data(),
-        })
-    } catch (error) {
-        console.error(`Error en GET /api/v1/cobros/${params.id}:`, error)
-        return NextResponse.json(
-            { error: 'Error interno del servidor' },
-            { status: 500 }
-        )
-    }
-}
+export const GET = ruta(async (_request, { params }) => {
+    const id = idValido(params.id, 'cobro')
+    await expirarSiVencido(id, (await leerCobro(id)).cobro)
+    return NextResponse.json(vistaCobro(id, (await leerCobro(id)).cobro))
+})

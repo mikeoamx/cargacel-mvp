@@ -1,4 +1,4 @@
-# Requisitos — CargaCel MVP (hackathon)
+# Requisitos — CargaKey MVP (hackathon)
 
 Basado en `docs/02-prd-mvp.md`. Formato EARS. Los proveedores externos (CoDi, SPEI, PAC, SMS/WhatsApp, Tangem Pay) se simulan.
 

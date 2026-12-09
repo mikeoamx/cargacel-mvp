@@ -1,0 +1,16 @@
+# Firebase App Hosting. Los secretos se crean una vez con:
+#   firebase apphosting:secrets:set cargakey-codi-webhook
+#   firebase apphosting:secrets:set cargakey-celular-pepper
+runConfig:
+  # Una sola instancia: el celular completo del cliente vive en memoria hasta enviar el ticket.
+  minInstances: 0
+  maxInstances: 1
+env:
+  - variable: DEMO_MODE
+    value: "true"
+  - variable: TANGEM_DEMO
+    value: "true"
+  - variable: CODI_WEBHOOK_SECRET
+    secret: cargakey-codi-webhook
+  - variable: CELULAR_PEPPER
+    secret: cargakey-celular-pepper

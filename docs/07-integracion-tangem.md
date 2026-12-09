@@ -4,11 +4,11 @@
 
 ## Qué es Tangem
 
-| Producto | Qué hace | Relevancia para CargaCel |
+| Producto | Qué hace | Relevancia para CargaKey |
 |---|---|---|
 | **Tangem Wallet** | Billetera de hardware de autocustodia en forma de tarjeta NFC; firma transacciones al acercarla al celular. | Llave física del cliente o chofer: identificación y autorización con un toque en la terminal del despachador. |
 | **Tangem Pay** | Cuenta de pago regulada dentro de la app Tangem, operada por Paera LLC, con tarjetas Visa virtuales o plásticas en USD respaldadas por saldo USDC/USDT. Funciona con Google Pay y Apple Pay. | Medio de pago: **el comercio recibe moneda local por Visa, no cripto**. |
-| **Tangem SDK** | SDK abierto para Android/iOS/JVM que permite a apps de terceros leer tarjetas Tangem y firmar datos. | Se integra en la app "CargaCel Bomba". |
+| **Tangem SDK** | SDK abierto para Android/iOS/JVM que permite a apps de terceros leer tarjetas Tangem y firmar datos. | Se integra en la app "CargaKey Bomba". |
 
 Datos clave verificados en tangem.com:
 
@@ -20,31 +20,31 @@ Datos clave verificados en tangem.com:
 ## Rol de Tangem en la propuesta
 
 - **El cliente administra su cuenta en Tangem:** recibe dólares digitales, recarga desde su banco por SPEI y consulta su saldo en la app Tangem.
-- **CargaCel sigue siendo el sistema de cobro de la gasolinera:** bomba, monto, corte, factura y contingencias.
+- **CargaKey sigue siendo el sistema de cobro de la gasolinera:** bomba, monto, corte, factura y contingencias.
 - **La gasolinera sigue recibiendo pesos** en su cuenta, a través del adquirente de tarjetas.
-- **CargaCel no custodia dinero ni cripto.**
+- **CargaKey no custodia dinero ni cripto.**
 
 ## Flujo: pagar gasolina con el número de celular usando Tangem Pay
 
 **Registro (una sola vez)**
-1. El cliente entra al enlace de registro de CargaCel (WhatsApp o web) y verifica su celular con un código.
-2. Agrega su tarjeta Tangem Pay; el adquirente la guarda como **token de red Visa**. CargaCel nunca ve el número completo de la tarjeta.
+1. El cliente entra al enlace de registro de CargaKey (WhatsApp o web) y verifica su celular con un código.
+2. Agrega su tarjeta Tangem Pay; el adquirente la guarda como **token de red Visa**. CargaKey nunca ve el número completo de la tarjeta.
 3. Elige "Tangem Pay" como medio preferido para ese celular.
-4. Opcional: en la estación, toca su tarjeta Tangem Wallet en la terminal; la app firma un reto y CargaCel liga la llave pública con su celular.
+4. Opcional: en la estación, toca su tarjeta Tangem Wallet en la terminal; la app firma un reto y CargaKey liga la llave pública con su celular.
 
 **En la bomba**
 1. El despachador captura monto y celular, igual que en el MVP.
-2. CargaCel ve que ese celular prefiere Tangem Pay y envía la notificación "Autoriza $500 en Gasolinera X".
+2. CargaKey ve que ese celular prefiere Tangem Pay y envía la notificación "Autoriza $500 en Gasolinera X".
 3. El cliente confirma en el enlace, o toca su tarjeta Tangem en la terminal como segundo factor.
-4. CargaCel cobra el token por el adquirente → Visa → Tangem Pay descuenta USDC del saldo del cliente.
+4. CargaKey cobra el token por el adquirente → Visa → Tangem Pay descuenta USDC del saldo del cliente.
 5. La estación recibe pesos; la terminal muestra AUTORIZADO y se emite ticket y factura como en el MVP.
 
-**Sin registro previo:** si la estación tiene cobro sin contacto (terminal o Tap to Pay en Android), el cliente paga acercando su celular con Tangem Pay en Google Pay o Apple Pay; CargaCel registra el cobro como pago con tarjeta.
+**Sin registro previo:** si la estación tiene cobro sin contacto (terminal o Tap to Pay en Android), el cliente paga acercando su celular con Tangem Pay en Google Pay o Apple Pay; CargaKey registra el cobro como pago con tarjeta.
 
 ```mermaid
 sequenceDiagram
-    participant D as Despachador (CargaCel Bomba)
-    participant API as CargaCel API
+    participant D as Despachador (CargaKey Bomba)
+    participant API as CargaKey API
     participant C as Cliente (celular / tarjeta Tangem)
     participant ADQ as Adquirente de tarjetas
     participant TP as Tangem Pay (Visa, saldo USDC)
@@ -65,9 +65,9 @@ sequenceDiagram
 
 Con el Tangem SDK en la app del despachador:
 
-- **Identificar sin dictar el celular:** el cliente toca su tarjeta; la app lee la llave pública y CargaCel encuentra su celular y su medio de pago.
+- **Identificar sin dictar el celular:** el cliente toca su tarjeta; la app lee la llave pública y CargaKey encuentra su celular y su medio de pago.
 - **Autorizar con un toque:** la tarjeta firma un reto único por cobro (monto + bomba + hora); sirve como segundo factor.
-- **Flotillas:** cada chofer recibe una tarjeta Tangem ligada al vehículo; al tocarla, CargaCel aplica las reglas de la empresa (monto diario, combustible) antes de cobrar.
+- **Flotillas:** cada chofer recibe una tarjeta Tangem ligada al vehículo; al tocarla, CargaKey aplica las reglas de la empresa (monto diario, combustible) antes de cobrar.
 - **Blockchain (doc 6):** la firma de la tarjeta queda en la bitácora anclada y la llave pública sirve como identidad para puntos de lealtad no transferibles.
 
 ## Cambios a la arquitectura
@@ -76,7 +76,7 @@ Con el Tangem SDK en la app del despachador:
 |---|---|
 | Servicio de cobros | Nuevo módulo "medios de pago" con dos adaptadores: CoDi (MVP) y tarjeta tokenizada (adquirente). Tangem Pay usa el de tarjeta. |
 | Base de datos | Tabla `medios_pago_cliente` (celular hasheado, tipo, token del adquirente, llave pública Tangem opcional, preferido). |
-| CargaCel Bomba | Tangem SDK Android para leer la tarjeta y firmar retos por NFC. |
+| CargaKey Bomba | Tangem SDK Android para leer la tarjeta y firmar retos por NFC. |
 | Portal de la estación | Reportes por medio de pago; en conciliación se separan los abonos del adquirente de los de SPEI. |
 | Seguridad | La tokenización la hace el adquirente (PCI-DSS de alcance mínimo); se guardan solo llaves públicas Tangem, nunca llaves privadas. |
 
@@ -84,8 +84,8 @@ Con el Tangem SDK en la app del despachador:
 
 | Medio | Costo para el cliente | Costo para la estación | Qué recibe la estación |
 |---|---|---|---|
-| CoDi (MVP) | Normalmente $0 | 0.6 % CargaCel + costo del proveedor SPEI | Pesos por SPEI, al momento |
-| Tangem Pay por tarjeta | Tipo de cambio Visa + 1.5 % por compra en pesos; MX$10 + 1 % si recarga desde su banco | Tasa de descuento de tarjeta (promedio en gasolineras 1.36 %–1.83 %; puede ser mayor por ser tarjeta emitida en EE. UU.) + cuota CargaCel | Pesos por el adquirente |
+| CoDi (MVP) | Normalmente $0 | 0.6 % CargaKey + costo del proveedor SPEI | Pesos por SPEI, al momento |
+| Tangem Pay por tarjeta | Tipo de cambio Visa + 1.5 % por compra en pesos; MX$10 + 1 % si recarga desde su banco | Tasa de descuento de tarjeta (promedio en gasolineras 1.36 %–1.83 %; puede ser mayor por ser tarjeta emitida en EE. UU.) + cuota CargaKey | Pesos por el adquirente |
 | USDC directo a una wallet de la estación | Gas de la red | Conversión a pesos en un exchange | Cripto, no pesos: **descartado** |
 
 **Lectura:** para alguien que gana en pesos, Tangem Pay cuesta aproximadamente 2.5 % más que CoDi. El valor está en un **nicho**: quienes ya tienen dólares digitales (cobran en USD, reciben remesas en stablecoins, viajeros y transportistas fronterizos, usuarios cripto) y flotillas que quieran la llave NFC.
@@ -112,7 +112,7 @@ Con el Tangem SDK en la app del despachador:
 |---|---|---|
 | MVP | Nada técnico; en las entrevistas se pregunta si el cliente tiene dólares digitales o usa Tangem | 0 |
 | Fase 2 | Tangem Pay como tarjeta tokenizada ligada al celular; piloto en 1–2 estaciones fronterizas o turísticas | 1–2 semanas sobre el módulo de tarjeta tokenizada |
-| Fase 3 | Tangem SDK en CargaCel Bomba: toque NFC para identificar, autorizar y operar flotillas; identidad on-chain del doc 6 | 2–3 semanas |
+| Fase 3 | Tangem SDK en CargaKey Bomba: toque NFC para identificar, autorizar y operar flotillas; identidad on-chain del doc 6 | 2–3 semanas |
 
 ## Criterios para activarlo
 

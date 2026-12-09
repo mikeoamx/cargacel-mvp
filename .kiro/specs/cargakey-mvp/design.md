@@ -1,4 +1,4 @@
-# Diseño — CargaCel MVP (hackathon)
+# Diseño — CargaKey MVP (hackathon)
 
 Ver `docs/03-arquitectura.md` para la arquitectura de producción. Aquí se adapta al hackathon: una app Next.js + Firestore, proveedores simulados.
 
@@ -49,7 +49,7 @@ interface TarjetaProvider { cobrarToken(c): Promise<{ autorizacion: string }>; }
 `SimuladoCodi.crearCobro` no llama a nada externo; cuando el cliente responde en `/pagar/[id]`, el servidor genera un webhook firmado hacia `/api/v1/webhooks/codi`, igual que lo haría un proveedor real.
 
 ## Tiempo real y offline
-- Bomba, cliente y portal usan `onSnapshot` de Firestore.
+- Bomba, cliente y portal escuchan `GET /api/v1/cobros/[id]/eventos` y `/api/v1/estaciones/[id]/eventos` (SSE). El servidor usa `onSnapshot` y manda solo los campos públicos: si el navegador leyera Firestore directo, quedarían expuestos los hashes de PIN y celular.
 - Contingencias offline en IndexedDB; un `useEffect` escucha `online` y envía el lote.
 
 ## Diseño visual

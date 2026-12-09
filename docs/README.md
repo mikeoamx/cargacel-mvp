@@ -1,10 +1,10 @@
-# CargaCel — MVP de pago de gasolina con número de celular
+# CargaKey — MVP de pago de gasolina con número de celular
 
-> "CargaCel" es un nombre provisional. Documentación preparada el 9 de diciembre de 2026.
+> "CargaKey" es un nombre provisional. Documentación preparada el 9 de diciembre de 2026.
 
 ## Resumen en una línea
 
-El despachador captura el **número de celular** del cliente en una terminal Android; el cliente recibe una **solicitud de cobro CoDi** en la app de su banco, la autoriza y el dinero llega **directo a la cuenta de la gasolinera** por SPEI. CargaCel nunca guarda el dinero.
+El despachador captura el **número de celular** del cliente en una terminal Android; el cliente recibe una **solicitud de cobro CoDi** en la app de su banco, la autoriza y el dinero llega **directo a la cuenta de la gasolinera** por SPEI. CargaKey nunca guarda el dinero.
 
 ## Por qué ahora
 
@@ -32,3 +32,8 @@ El despachador captura el **número de celular** del cliente en una terminal And
 3. **Registro como "tercero desarrollador" CoDi ante Banxico** (o integración con un participante SPEI que ya ofrezca API CoDi).
 4. **Monto capturado manualmente** en el MVP; la integración con el control volumétrico de la bomba queda para la fase 2.
 5. **Bitácora de contingencias** desde el día 1, porque la ley exige que el efectivo sea excepción y no regla.
+
+## Anexos
+
+- [8. Formas de pago: por número y con TAG](08-formas-de-pago.md)
+- [9. API de Tangem en CargaKey](09-api-tangem.md)

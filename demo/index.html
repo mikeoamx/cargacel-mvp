@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CargaCel demo</title>
+<title>CargaKey demo</title>
 <meta name="claude:search" content="Demo interactivo de cobro de gasolina con número de celular: una app de bomba para el despachador, un celular de cliente que recibe la solicitud de cobro en la app de su banco o en una wallet, un QR alterno, registro de contingencias, ticket con factura y un portal de estación con corte de turno. Parecido a una terminal punto de venta con panel de conciliación.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -37,7 +37,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 </style>
 <header class="strip"><div class="in">
   <div>
-    <h1>CargaCel: paga la gasolina con tu número</h1>
+    <h1>CargaKey: paga la gasolina con tu número</h1>
     <p>El despachador captura tu celular, autorizas desde la app de tu banco (CoDi) y el dinero llega directo a la cuenta de la gasolinera por SPEI. Fase 2: Tangem Pay por Visa.</p>
   </div>
   <div class="ctl">
@@ -85,11 +85,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 </style>
 
 <main class="wrap">
-  <section class="col" aria-label="App CargaCel Bomba">
-    <p class="cap">Despachador · App CargaCel Bomba</p>
+  <section class="col" aria-label="App CargaKey Bomba">
+    <p class="cap">Despachador · App CargaKey Bomba</p>
     <div class="phone"><div class="scr">
       <div class="bar"><span id="clk1">12:00</span><span>Android</span></div>
-      <div class="apphd"><b>CargaCel Bomba</b><span class="pill" id="net">En línea</span></div>
+      <div class="apphd"><b>CargaKey Bomba</b><span class="pill" id="net">En línea</span></div>
       <div class="body" id="bomba"></div>
     </div></div>
   </section>
@@ -129,8 +129,8 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .corte.show{display:block}
 .pb{height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--co2);font-weight:600;padding:0 14px;cursor:pointer}
 </style>
-  <section class="portal" aria-label="Portal CargaCel Estación">
-    <div class="ph"><h2>Portal CargaCel Estación</h2><span>Gasolinera Texcoco · turno matutino · despachador Luis</span></div>
+  <section class="portal" aria-label="Portal CargaKey Estación">
+    <div class="ph"><h2>Portal CargaKey Estación</h2><span>Gasolinera Texcoco · turno matutino · despachador Luis</span></div>
     <div class="kpis">
       <div class="kpi"><span>Cobrado</span><b id="k1">$0.00</b></div>
       <div class="kpi"><span>Autorización</span><b id="k2">—</b></div>
@@ -219,7 +219,7 @@ function autorizar(canalFinal){
   const c=cur();if(!c||c.estado!=='enviado')return;
   if(canalFinal)c.canal=canalFinal;
   c.estado='autorizado';c.tA=Date.now();c.rastreo=c.canal==='tangem'?'VISA-AUT '+rnd(6):'SPEI'+rnd(10);S.fails=0;S.view='ok';clearInterval(S.tick);
-  S.tickets.unshift({id:c.id,t:'CargaCel: Pagaste '+mx(c.monto)+' en '+EST+', bomba '+c.bomba+'. Ref '+c.ref+'.'});
+  S.tickets.unshift({id:c.id,t:'CargaKey: Pagaste '+mx(c.monto)+' en '+EST+', bomba '+c.bomba+'. Ref '+c.ref+'.'});
   S.cview='ticket';render();
 }
 function rechazar(){
@@ -287,7 +287,7 @@ function renderCliente(){
     h+='<p class="small">Pantalla simulada de una app bancaria con CoDi.</p>';
     if(S.qrShown)h+='<button class="b ghost" type="button" id="cscan">Escanear el QR de la bomba</button>';
   }else if(S.cview==='tangem'&&c&&c.estado==='enviado'){
-    app='CargaCel';pill='Tangem Pay';
+    app='CargaKey';pill='Tangem Pay';
     h+='<div class="st info"><span>Autoriza tu pago</span><b>'+mx(c.monto)+'</b><span>'+EST+' · bomba '+c.bomba+'</span><span class="mono">Ref '+c.ref+'</span></div>';
     h+='<p class="hint">Se cobra a tu tarjeta Tangem Pay ligada a este celular (token Visa). La gasolinera recibe pesos por su adquirente. Compra en pesos: tipo de cambio Visa + 1.5 %.</p>';
     h+='<button class="b dark" type="button" id="ctok">Confirmar pago</button><button class="b ghost" type="button" id="ctap">Tocar tarjeta Tangem (2º factor)</button><button class="b red" type="button" id="cno">Rechazar</button>';
@@ -329,7 +329,7 @@ function render(){renderBomba();renderCliente();renderPortal()}
 function csv(){
   const rows=[['hora','bomba','celular','canal','estado','monto','referencia','rastreo']].concat(S.cobros.map(c=>[c.hora,c.bomba,'****'+c.cel.slice(6),c.canal,c.estado,(c.monto/100).toFixed(2),c.ref,c.rastreo||'']));
   const t=rows.map(r=>r.join(',')).join('\n');
-  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='corte-cargacel.csv';a.click()}catch(e){}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='corte-cargakey.csv';a.click()}catch(e){}
   try{navigator.clipboard.writeText(t)}catch(e){}
   const k=$('corte');k.className='corte show';k.textContent='CSV generado (descargado o copiado): '+S.cobros.length+' cobros.';
 }

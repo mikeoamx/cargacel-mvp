@@ -8,7 +8,7 @@
 2. **Sin tokens con valor monetario** ni saldos convertibles a dinero, para no operar activos virtuales ni fondos de pago electrónico.
 3. **Sin datos personales en la cadena.** Solo se guardan hashes (huellas digitales) e identificadores seudónimos; los datos reales viven en PostgreSQL y se pueden borrar.
 4. **Contratos compartidos, no uno por persona.** Cada usuario es un identificador dentro de un contrato común. Si una empresa de flotillas lo requiere, puede tener su propio contrato creado por una *factory*.
-5. **Invisible para el cliente.** El cliente no necesita wallet, criptomonedas ni llaves; CargaCel firma las transacciones como operador con llaves en un KMS/HSM.
+5. **Invisible para el cliente.** El cliente no necesita wallet, criptomonedas ni llaves; CargaKey firma las transacciones como operador con llaves en un KMS/HSM.
 
 ## Identidad de cada usuario en la cadena
 
@@ -31,7 +31,7 @@ La sal secreta se guarda fuera de la cadena. Si un usuario pide borrar sus datos
 1. Cada cobro, corte de turno y contingencia se guarda como evento en PostgreSQL (como en el MVP).
 2. Cada hora, el backend arma un **árbol de Merkle** con los eventos de cada estación y calcula su raíz.
 3. El contrato `BitacoraAnclaje` guarda la raíz con la fecha y la estación.
-4. Ante una auditoría, CargaCel entrega el evento y su prueba de Merkle; cualquiera puede verificar contra la cadena que el evento existía a esa hora y no cambió.
+4. Ante una auditoría, CargaKey entrega el evento y su prueba de Merkle; cualquiera puede verificar contra la cadena que el evento existía a esa hora y no cambió.
 
 ```solidity
 // SPDX-License-Identifier: MIT
@@ -70,11 +70,11 @@ Para ahorrar costo se puede anclar una sola raíz por hora para todas las estaci
 | Ventaja | Límite |
 |---|---|
 | Reglas y cierres que ninguna de las partes puede cambiar sola | Las mismas reglas funcionan en PostgreSQL si solo hay una empresa y una red |
-| Auditoría compartida entre empresa, estación y CargaCel | Solo vale la pena con varios grupos gasolineros que no confían entre sí |
+| Auditoría compartida entre empresa, estación y CargaKey | Solo vale la pena con varios grupos gasolineros que no confían entre sí |
 
 ## Caso 3 — Puntos de lealtad (fase 3)
 
-- Contrato `PuntosCargaCel`: saldo de puntos por `clienteId` seudónimo.
+- Contrato `PuntosCargaKey`: saldo de puntos por `clienteId` seudónimo.
 - Puntos **no transferibles** entre usuarios, **sin canje por dinero**, solo por productos o descuentos en estaciones participantes.
 - Permite una red de lealtad entre marcas independientes sin que una sola cadena controle el registro.
 

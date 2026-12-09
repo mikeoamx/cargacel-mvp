@@ -21,9 +21,9 @@
 | Mediana de tiempo captura → confirmación | ≤ 45 s |
 | Uso del QR alterno | ≤ 20 % de cobros |
 | Fallback a efectivo o tarjeta | ≤ 25 % de intentos |
-| Participación de CargaCel en ventas de la estación (mes 3) | ≥ 10 % |
+| Participación de CargaKey en ventas de la estación (mes 3) | ≥ 10 % |
 | Contingencias por estación por semana | Bajando semana a semana |
-| Facturas emitidas por CargaCel / facturas solicitadas | ≥ 90 % sin intervención manual |
+| Facturas emitidas por CargaKey / facturas solicitadas | ≥ 90 % sin intervención manual |
 | Estaciones que firman al final del piloto | ≥ 3 de 5 |
 
 ## Modelo de negocio
@@ -46,7 +46,7 @@
 | Costo variable por cobro | $0.50–$2.00 | SPEI/CoDi del proveedor + SMS/WhatsApp; **riesgo principal**, cotizar con 2–3 proveedores |
 | Ingreso por estación con 15 % de participación | ~$5,300 / mes | $5.9 M × 15 % × 0.6 % |
 
-**Ahorro para la estación:** cada $1 M mensual que pase de tarjeta (≈1.6 %) a CargaCel (0.6 %) ahorra ≈ $10,000 al mes, además del costo de manejar efectivo.
+**Ahorro para la estación:** cada $1 M mensual que pase de tarjeta (≈1.6 %) a CargaKey (0.6 %) ahorra ≈ $10,000 al mes, además del costo de manejar efectivo.
 
 ## Presupuesto estimado del MVP (orden de magnitud)
 

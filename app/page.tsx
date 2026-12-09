@@ -2,34 +2,21 @@ import Link from 'next/link'
 
 export default function Home() {
     return (
-        <main className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-cobalto to-blue-600">
-            <div className="max-w-md w-full bg-white rounded-2xl shadow-2xl p-8">
-                <h1 className="text-4xl font-bold text-center mb-2 text-gray-900">
-                    CargaCel
-                </h1>
-                <p className="text-center text-gray-600 mb-8">
-                    Cobra gasolina con número de celular
+        <main className="flex min-h-screen items-center justify-center bg-cobalto p-4">
+            <div className="w-full max-w-md rounded-3xl bg-white p-8 shadow-2xl">
+                <h1 className="text-4xl">CargaKey</h1>
+                <p className="mb-8 mt-1 text-gris">Paga la gasolina con tu número de celular</p>
+                <div className="flex flex-col gap-3">
+                    <Link href="/bomba" className="btn btn-primary">
+                        App Bomba (despachador)
+                    </Link>
+                    <Link href="/estacion" className="btn btn-secondary">
+                        Portal Estación (gerente)
+                    </Link>
+                </div>
+                <p className="mt-8 rounded-xl bg-espera-suave p-4 text-sm text-espera">
+                    Demo: CoDi, SPEI, el cargo Visa, el PAC y los SMS están simulados.
                 </p>
-
-                <div className="space-y-4">
-                    <Link href="/bomba" className="block">
-                        <button className="w-full btn btn-primary">
-                            App Bomba (Despachador)
-                        </button>
-                    </Link>
-
-                    <Link href="/estacion" className="block">
-                        <button className="w-full btn btn-secondary">
-                            Portal Estación (Gerente)
-                        </button>
-                    </Link>
-                </div>
-
-                <div className="mt-8 p-4 bg-yellow-50 rounded-lg">
-                    <p className="text-sm text-yellow-800">
-                        <span className="font-semibold">Demo:</span> Todos los proveedores (CoDi, SPEI, PAC, SMS) están simulados para el hackathon.
-                    </p>
-                </div>
             </div>
         </main>
     )

@@ -28,7 +28,17 @@ export interface Cobro {
     creadoEn: string
     autorizadoEn?: string
     facturado: boolean
+    estacionNombre: string
+    cargoEnCurso?: boolean
+    motivoRechazo?: string
+    /** Cómo confirmó el cliente un cobro por Tangem. */
+    tangemMetodo?: MetodoTangem
 }
+
+/** Lo que el servidor manda a las pantallas: sin hash del celular. El turno solo va al portal. */
+export type CobroVista = Omit<Cobro, 'celularHash' | 'turnoId' | 'cargoEnCurso'> & { turnoId?: string }
+
+export type MetodoTangem = 'confirmar' | 'demo' | 'walletconnect' | 'sdk'
 
 export interface Estacion {
     id: string
@@ -58,6 +68,7 @@ export interface Turno {
     id: string
     despachadorId: string
     bombaId: string
+    despachadorNombre?: string
     inicio: string
     fin?: string
 }
@@ -72,7 +83,10 @@ export interface Contingencia {
     montoCentavos: number
     ocurridaEn: string
     sincronizadaEn?: string
+    turnoId: string
 }
+
+export type ContingenciaVista = Omit<Contingencia, 'estacionId'>
 
 export interface ClienteFiscal {
     celularHash: string

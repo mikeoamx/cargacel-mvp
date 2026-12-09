@@ -2,39 +2,46 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --font-inter: 'Inter', system-ui, sans-serif;
-  --font-space-grotesk: 'Space Grotesk', system-ui, sans-serif;
-}
-
 @layer base {
   body {
-    @apply bg-white text-gray-900;
+    @apply bg-white text-tinta;
   }
-  
-  h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-space-grotesk);
+
+  h1, h2, h3 {
+    @apply font-display font-bold;
+  }
+
+  :focus-visible {
+    @apply outline outline-[3px] outline-offset-2 outline-cobalto-oscuro;
   }
 }
 
 @layer components {
   .btn {
-    @apply h-12 px-6 rounded-lg font-medium transition-colors;
+    @apply flex min-h-12 w-full items-center justify-center rounded-xl px-4 py-2 text-center font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
   }
-  
   .btn-primary {
-    @apply bg-cobalto text-white hover:bg-blue-700 active:bg-blue-800;
+    @apply bg-cobalto text-white hover:bg-cobalto-oscuro;
   }
-  
+  .btn-oscuro {
+    @apply bg-tinta text-white hover:bg-[#2a2f3a];
+  }
   .btn-secondary {
-    @apply bg-gray-200 text-gray-900 hover:bg-gray-300 active:bg-gray-400;
+    @apply border-[1.5px] border-linea bg-white text-cobalto-oscuro hover:bg-zona;
   }
-  
+  .btn-peligro {
+    @apply border-[1.5px] border-[#f3c6c1] bg-white text-mal hover:bg-mal-suave;
+  }
   .input {
-    @apply h-12 px-4 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-cobalto focus:border-transparent;
+    @apply h-12 w-full rounded-xl border-[1.5px] border-linea bg-white px-3 text-base text-tinta;
   }
-  
+  .etiqueta {
+    @apply mb-1 block text-sm font-semibold text-gris;
+  }
+  .pastilla {
+    @apply inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold;
+  }
   .badge-simulado {
-    @apply inline-flex items-center px-2 py-1 text-xs font-medium bg-yellow-100 text-yellow-800 rounded;
+    @apply inline-flex items-center rounded-full bg-espera-suave px-2.5 py-0.5 text-xs font-semibold text-espera;
   }
 }

@@ -1,113 +1,70 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { db } from '@/lib/firebase/admin'
+import { NextResponse } from 'next/server'
+import { hashCelular } from '@/lib/dominio/celular'
+import { validarMonto } from '@/lib/dominio/cobro'
+import { LIMITE_COBRO_CENTAVOS } from '@/lib/dominio/constantes'
+import type { Cobro } from '@/lib/dominio/tipos'
+import { generarReferencia, validarCelular } from '@/lib/dominio/utils'
+import { obtenerDb } from '@/lib/firebase/admin'
 import { codiProvider } from '@/lib/proveedores/codi'
-import * as crypto from 'crypto'
+import { ErrorApi, idValido, leerJson, ruta, urlBase } from '@/lib/servidor/api'
+import { aplicarEvento, recordarCelular, registrarEvento, vistaCobro } from '@/lib/servidor/cobros'
+import { tangemActivo } from '@/lib/servidor/configuracion'
 
-export async function POST(request: NextRequest) {
-    try {
-        const {
+export const POST = ruta(async (request) => {
+    const cuerpo = await leerJson(request)
+    const estacionId = idValido(cuerpo.estacionId, 'estacionId')
+    const turnoId = idValido(cuerpo.turnoId, 'turnoId')
+    const bombaId = idValido(cuerpo.bombaId, 'bombaId')
+    const celular = String(cuerpo.celular ?? '').replace(/\D/g, '')
+    const canal = cuerpo.canal === 'tangem' ? 'tangem' : 'notificacion'
+    if (!validarCelular(celular)) throw new ErrorApi(400, 'El celular debe tener 10 dígitos')
+    if (canal === 'tangem' && !tangemActivo()) throw new ErrorApi(403, 'Tangem Pay no está activo')
+
+    const db = await obtenerDb()
+    const refEstacion = db.collection('estaciones').doc(estacionId)
+    const ref = db.collection('cobros').doc()
+
+    // El cobro se guarda como CREADO y pasa a ENVIADO cuando el proveedor acepta la solicitud.
+    const creado = await db.runTransaction(async (tx) => {
+        const estacion = await tx.get(refEstacion)
+        const turno = await tx.get(refEstacion.collection('turnos').doc(turnoId))
+        const bomba = await tx.get(refEstacion.collection('bombas').doc(bombaId))
+        if (!turno.exists || turno.data()!.fin) throw new ErrorApi(401, 'Tu turno se cerró. Entra de nuevo con tu PIN')
+        if (!bomba.exists || !bomba.data()!.activa) throw new ErrorApi(400, 'La bomba no está activa')
+        const limite = estacion.data()?.limiteCobroCentavos ?? LIMITE_COBRO_CENTAVOS
+        const errorMonto = validarMonto(cuerpo.montoCentavos, limite)
+        if (errorMonto) throw new ErrorApi(400, errorMonto)
+
+        const { hash, ultimos4 } = hashCelular(celular)
+        const cobro: Omit<Cobro, 'id'> = {
             estacionId,
+            estacionNombre: estacion.data()!.nombreComercial,
             bombaId,
-            despachadorId,
+            despachadorId: turno.data()!.despachadorId,
             turnoId,
-            montoCentavos,
-            celular,
-            canal = 'notificacion',
-        } = await request.json()
-
-        if (
-            !estacionId ||
-            !bombaId ||
-            !despachadorId ||
-            !turnoId ||
-            !montoCentavos ||
-            !celular
-        ) {
-            return NextResponse.json(
-                { error: 'Faltan campos requeridos' },
-                { status: 400 }
-            )
-        }
-
-        // Verificar límite de cobro de la estación
-        const estacionDoc = await db
-            .collection('estaciones')
-            .doc(estacionId)
-            .get()
-        const estacion = estacionDoc.data()
-
-        if (montoCentavos > (estacion?.limiteCobroCentavos || 500000)) {
-            return NextResponse.json(
-                {
-                    error: `El monto supera el límite de $${((estacion?.limiteCobroCentavos || 500000) / 100).toFixed(2)
-                        }`,
-                },
-                { status: 400 }
-            )
-        }
-
-        // Generar hash del celular (SHA-256)
-        const celularHash = crypto
-            .createHash('sha256')
-            .update(celular)
-            .digest('hex')
-        const celularUltimos4 = celular.slice(-4)
-
-        // Generar referencia única
-        const referencia = `REF-${Date.now()}-${Math.random()
-            .toString(36)
-            .substring(2, 9)
-            .toUpperCase()}`
-
-        // Crear cobro en Firestore
-        const cobroRef = await db.collection('cobros').add({
-            estacionId,
-            bombaId,
-            despachadorId,
-            turnoId,
-            montoCentavos,
-            celularHash,
-            celularUltimos4,
+            montoCentavos: cuerpo.montoCentavos,
+            celularHash: hash,
+            celularUltimos4: ultimos4,
             canal,
-            estado: 'ENVIADO',
-            referencia,
+            estado: 'CREADO',
+            referencia: generarReferencia(),
             facturado: false,
             creadoEn: new Date().toISOString(),
+        }
+        tx.create(ref, cobro)
+        registrarEvento(db, tx, 'cobro', ref.id, 'cobro_creado', {
+            montoCentavos: cobro.montoCentavos,
+            canal,
+            referencia: cobro.referencia,
         })
+        return cobro
+    })
 
-        // Registrar evento
-        await db.collection('eventos').add({
-            entidad: 'cobro',
-            entidadId: cobroRef.id,
-            tipo: 'cobro_creado',
-            payload: {
-                montoCentavos,
-                celularUltimos4,
-                canal,
-                referencia,
-            },
-            creadoEn: new Date().toISOString(),
-        })
-
-        // Enviar solicitud CoDi (simulado)
-        await codiProvider.crearCobro({
-            montoCentavos,
-            celular,
-            referencia,
-        })
-
-        return NextResponse.json({
-            id: cobroRef.id,
-            referencia,
-            montoCentavos,
-            celularUltimos4,
-            estado: 'ENVIADO',
-        })
-    } catch (error) {
-        console.error('Error en POST /api/v1/cobros:', error)
-        return NextResponse.json(
-            { error: 'Error interno del servidor' },
-            { status: 500 }
-        )
+    if (canal === 'notificacion') {
+        await codiProvider.crearCobro({ montoCentavos: creado.montoCentavos, celular, referencia: creado.referencia })
     }
-}
+    const base = urlBase(request)
+    recordarCelular(ref.id, celular, base)
+    const cobro = await aplicarEvento(ref.id, { tipo: 'enviar' })
+    return NextResponse.json({ ...vistaCobro(ref.id, cobro), url: `${base}/pagar/${ref.id}` }, { status: 201 })
+})

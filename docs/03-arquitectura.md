@@ -8,7 +8,7 @@ flowchart LR
     A[App Bomba\nAndroid]
     P[Portal Estación\nweb]
   end
-  subgraph Nube[CargaCel - nube]
+  subgraph Nube[CargaKey - nube]
     G[API Gateway]
     C[Servicio de Cobros]
     N[Servicio de Notificaciones\nSMS / WhatsApp]
@@ -41,7 +41,7 @@ flowchart LR
 ```mermaid
 sequenceDiagram
   participant D as Despachador (App Bomba)
-  participant API as CargaCel API
+  participant API as CargaKey API
   participant K as Proveedor CoDi
   participant BC as App banco cliente
   participant BE as Banco estación
@@ -117,7 +117,7 @@ stateDiagram-v2
 
 ## Seguridad
 
-- **El dinero no pasa por CargaCel**: el cobro se abona a la CLABE de la estación.
+- **El dinero no pasa por CargaKey**: el cobro se abona a la CLABE de la estación.
 - Webhooks firmados (HMAC) y lista de IPs permitidas del proveedor CoDi.
 - Número de celular guardado como hash + últimos 4 dígitos; el número completo solo vive el tiempo necesario para enviar el cobro y el ticket.
 - PIN por despachador; sesiones atadas a dispositivo registrado.

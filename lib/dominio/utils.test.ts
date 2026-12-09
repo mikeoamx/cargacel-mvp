@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest'
 import {
-    hashCelular,
     formatearCelular,
     formatearMonto,
     validarCelular,
@@ -8,6 +7,7 @@ import {
     validarCP,
     generarReferencia,
 } from './utils'
+import { hashCelular } from './celular'
 
 describe('hashCelular', () => {
     it('genera hash y extrae últimos 4 dígitos', () => {

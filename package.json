@@ -1,18 +1,21 @@
 {
-  "name": "cargacel-mvp",
+  "name": "cargakey",
   "version": "0.1.0",
   "private": true,
+  "engines": { "node": ">=20.19" },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "vitest",
+    "test": "vitest run",
     "seed": "tsx scripts/seed.ts"
   },
   "dependencies": {
+    "@noble/curves": "^2.5.0",
+    "@noble/hashes": "^2.5.0",
+    "@walletconnect/sign-client": "^2.26.1",
     "bcrypt": "^5.1.1",
     "dotenv": "^16.4.5",
-    "firebase": "^10.12.0",
     "firebase-admin": "^12.1.0",
     "next": "^14.2.0",
     "qrcode": "^1.5.3",
