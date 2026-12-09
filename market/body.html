@@ -1,0 +1,237 @@
+<div id="root"></div>
+<script type="text/jsx">
+const base = {
+  estaciones: 14325,
+  pemex: 8925,
+  privadas: 5400,
+  litrosDia: 113e6,
+  precioLitro: 25,
+  efectivoMax: 0.48,
+  efectivoBase: 0.40,
+};
+const ventasAnuales = base.litrosDia * 365 * base.precioLitro;
+const ventasEstacionDia = (base.litrosDia / base.estaciones) * base.precioLitro;
+
+const mixPago = [
+  { monto: "Compras de $500 o menos", efectivo: 85.2, tarjeta: 10.4, transferencia: 4.4 },
+  { monto: "Compras de más de $500", efectivo: 73.5, tarjeta: 19.0, transferencia: 7.6 },
+];
+const mixSeries = {
+  efectivo: { label: "Efectivo", color: chartColors[0] },
+  tarjeta: { label: "Tarjeta física", color: chartColors[1] },
+  transferencia: { label: "Transferencia o app", color: chartColors[2] },
+};
+
+const comisiones = [
+  { label: "CargaCel (objetivo)", value: 0.6, valueLabel: "0.60 %", color: "rgb(var(--text-green))" },
+  { label: "Débito, promedio gasolineras", value: 1.36, valueLabel: "1.36 %" },
+  { label: "Crédito, promedio gasolineras", value: 1.83, valueLabel: "1.83 %" },
+  { label: "Agregadores, crédito promedio (todos los giros)", value: 2.89, valueLabel: "2.89 %" },
+  { label: "Clip, crédito en gasolineras (promedio)", value: 3.54, valueLabel: "3.54 %" },
+];
+
+const estados = [
+  { label: "Estado de México", value: 1298 },
+  { label: "Jalisco", value: 1024 },
+  { label: "Veracruz", value: 838 },
+  { label: "Guanajuato", value: 756 },
+  { label: "Chihuahua", value: 619 },
+  { label: "Baja California", value: 618 },
+];
+
+const rieles = [
+  { riel: "DiMo (número de celular)", usuarios: "16.4 M registrados", operaciones: "3.1 M en 2025", lectura: "Mucho registro, poco uso: ~1 operación por cada 5 usuarios al año" },
+  { riel: "CoDi (QR y notificación)", usuarios: "32 participantes SPEI", operaciones: "4.4 M en 2025 (~19 M acumuladas)", lectura: "Infraestructura lista; falta un caso de uso diario" },
+  { riel: "Tarjetas débito y crédito", usuarios: "Masivo", operaciones: ">10.6 mil M (jul-24 a jun-25)", lectura: "Dominante en digital, pero cara para la estación" },
+];
+
+const competidores = [
+  { nombre: "Terminal bancaria (BBVA, Banorte, Santander…)", tipo: "Tarjeta", costo: "1.0 %–1.9 % típico", hardware: "Sí, terminal por bomba o isla", hueco: "Comisión alta; la tarjeta sale de la vista del cliente" },
+  { nombre: "Agregadores (Clip, Getnet, NetPay, Mercado Pago)", tipo: "Tarjeta y QR propio", costo: "1.8 %–3.6 % crédito", hardware: "Terminal o celular", hueco: "Más caro; QR limitado a su billetera" },
+  { nombre: "Vales y flotillas (Edenred Ticket Car, Sí Vale, Efectivale, Pluxee)", tipo: "Tarjeta, TAG o QR de vales", costo: "Comisión a la estación (no pública)", hardware: "Terminal o integración", hueco: "Solo empresas; no sirve al cliente particular" },
+  { nombre: "Pago en bomba / autoservicio (Petroverse, SelfGas)", tipo: "QR en dispensario + tarjeta", costo: "Tarjeta + software", hardware: "Integración con dispensario o terminal", hueco: "Requiere integración e inversión por bomba" },
+  { nombre: "Apps de prepago (Uful)", tipo: "Tarjeta en app, QR en estación", costo: "No público", hardware: "No", hueco: "El cliente instala otra app" },
+  { nombre: "Apps de marca (G500, Hidrosina)", tipo: "Lealtad, facturación, TAG propio", costo: "Propio de la cadena", hardware: "Variable", hueco: "Solo para su red" },
+  { nombre: "CoDi/DiMo directo en la app del banco", tipo: "Transferencia SPEI", costo: "Bajo o nulo", hardware: "No", hueco: "Sin corte por bomba, sin factura, sin bitácora de contingencias" },
+];
+
+const escenarios = {
+  conservador: { estaciones: 300, participacion: 8, comision: 0.6 },
+  base: { estaciones: 1000, participacion: 15, comision: 0.6 },
+  optimista: { estaciones: 2500, participacion: 25, comision: 0.6 },
+};
+
+const mxn = (v) => {
+  if (v >= 1e12) return "$" + (v / 1e12).toFixed(2) + " billones";
+  if (v >= 1e9) return "$" + (v / 1e9).toFixed(1) + " mil M";
+  if (v >= 1e6) return "$" + (v / 1e6).toFixed(1) + " M";
+  return "$" + Math.round(v).toLocaleString("es-MX");
+};
+const num = (v) => Math.round(v).toLocaleString("es-MX");
+
+function Calculadora() {
+  const [esc, setEsc] = useState("base");
+  const [vals, setVals] = useState(escenarios.base);
+  const pick = (k) => { setEsc(k); setVals(escenarios[k]); };
+  const set = (k) => (v) => { setEsc(""); setVals({ ...vals, [k]: Number(v) || 0 }); };
+  const gmv = vals.estaciones * ventasEstacionDia * 365 * (vals.participacion / 100);
+  const ingreso = gmv * (vals.comision / 100);
+  const porEstacionMes = ventasEstacionDia * 30 * (vals.participacion / 100) * (vals.comision / 100);
+  const ahorroMes = ventasEstacionDia * 30 * (vals.participacion / 100) * Math.max(0, 1.6 - vals.comision) / 100;
+  return (
+    <CardContent>
+      <CardBody className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Text size={15} weight="semibold">Calculadora de ingresos (año 3)</Text>
+          <SegmentedControl value={esc} onValueChange={pick} size="compact">
+            <SegmentedControlItem value="conservador">Conservador</SegmentedControlItem>
+            <SegmentedControlItem value="base">Base</SegmentedControlItem>
+            <SegmentedControlItem value="optimista">Optimista</SegmentedControlItem>
+          </SegmentedControl>
+        </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <label className="flex flex-col gap-1"><Text size={12} className="text-secondary">Estaciones activas</Text><Input type="number" value={vals.estaciones} onValueChange={set("estaciones")} /></label>
+          <label className="flex flex-col gap-1"><Text size={12} className="text-secondary">% de ventas de cada estación por CargaCel</Text><Input type="number" value={vals.participacion} onValueChange={set("participacion")} /></label>
+          <label className="flex flex-col gap-1"><Text size={12} className="text-secondary">Comisión CargaCel (%)</Text><Input type="number" step="0.1" value={vals.comision} onValueChange={set("comision")} /></label>
+        </div>
+        <StatsRow>
+          <StatCard label="Monto cobrado al año"><StatCardValue>{mxn(gmv)}</StatCardValue></StatCard>
+          <StatCard label="Ingreso anual CargaCel"><StatCardValue>{mxn(ingreso)}</StatCardValue></StatCard>
+          <StatCard label="Ingreso por estación al mes"><StatCardValue>{mxn(porEstacionMes)}</StatCardValue></StatCard>
+          <StatCard label="Ahorro por estación al mes vs. tarjeta"><StatCardValue>{mxn(ahorroMes)}</StatCardValue></StatCard>
+        </StatsRow>
+        <Text size={12} className="text-secondary">Supone {num(ventasEstacionDia)} pesos de venta por estación al día (113 M litros ÷ 14,325 estaciones × $25/litro) y una comisión de tarjeta de 1.6 % para el ahorro. Ingresos brutos, antes del costo por transacción del proveedor SPEI y de SMS/WhatsApp.</Text>
+      </CardBody>
+    </CardContent>
+  );
+}
+
+function Report() {
+  const tam = ventasAnuales;
+  const sam = ventasAnuales * base.efectivoBase;
+  const e = escenarios.base;
+  const som = e.estaciones * ventasEstacionDia * 365 * (e.participacion / 100);
+  const embudo = [
+    { nivel: "TAM", def: "Ventas anuales de combustible al público", monto: tam, ingreso: tam * 0.006 },
+    { nivel: "SAM", def: "Parte pagada en efectivo que debe migrar (40 %)", monto: sam, ingreso: sam * 0.006 },
+    { nivel: "SOM año 3", def: "1,000 estaciones con 15 % de sus ventas por CargaCel", monto: som, ingreso: som * 0.006 },
+  ];
+  return (
+    <PageLayout title="CargaCel: análisis de mercado" subtitle="Pago de gasolina con número de celular en México, tras la Ley de Economía Digital (diciembre 2026)." themeToggle>
+      <BannerCard variant="info" title="Conclusión: hay mercado, la regulación lo empuja y el hueco es la gasolinera independiente">
+        Hacienda ya designó la venta de gasolina y diésel como actividad donde el pago digital podrá ser obligatorio. Hasta 48 % de los clientes paga en efectivo, las tarjetas le cuestan a la estación 1.4 %–1.8 % y ningún competidor ofrece cobro por número de celular con corte, factura y bitácora de contingencias sin terminal.
+      </BannerCard>
+
+      <StatsRow>
+        <StatCard label="Estaciones en operación"><StatCardValue>{num(base.estaciones)}</StatCardValue></StatCard>
+        <StatCard label="Litros vendidos al día"><StatCardValue>113 M</StatCardValue></StatCard>
+        <StatCard label="Ventas anuales estimadas"><StatCardValue>{mxn(ventasAnuales)}</StatCardValue></StatCard>
+        <StatCard label="Clientes que pagan en efectivo"><StatCardValue>hasta 48 %</StatCardValue></StatCard>
+      </StatsRow>
+
+      <section className="flex flex-col gap-3">
+        <Text size={17} weight="semibold">Tamaño del mercado</Text>
+        <Text size={13} className="text-secondary">Monto anual de pagos y el ingreso que deja una comisión de 0.6 %.</Text>
+        <Table>
+          <TableHeader><TableRow><TableHead>Nivel</TableHead><TableHead>Definición</TableHead><TableHead>Monto anual</TableHead><TableHead>Ingreso con 0.6 %</TableHead></TableRow></TableHeader>
+          <TableBody>
+            {embudo.map((r) => (
+              <TableRow key={r.nivel}><TableCell><Text size={13} weight="medium">{r.nivel}</Text></TableCell><TableCell>{r.def}</TableCell><TableCell>{mxn(r.monto)}</TableCell><TableCell>{mxn(r.ingreso)}</TableCell></TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <Text size={17} weight="semibold">Cómo paga hoy la gente</Text>
+        <Text size={13} className="text-secondary">Medio de pago más frecuente, % de adultos (ENIF 2024). Las transferencias por app ya duplicaron su uso desde 2021, pero el efectivo domina.</Text>
+        <ChartContainer config={mixSeries} style={{ height: 240, width: "100%" }}>
+          <BarChart data={mixPago} layout="vertical">
+            <ChartGrid horizontal={false} />
+            <ChartXAxis type="number" domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} allowDataOverflow unit=" %" />
+            <ChartYAxis type="category" dataKey="monto" width={170} />
+            <ChartTooltip content={<ChartTooltipContent />} />
+            <ChartLegend content={<ChartLegendContent />} />
+            <ChartBar dataKey="efectivo" stackId="a" radius={0} />
+            <ChartBar dataKey="tarjeta" stackId="a" radius={0} />
+            <ChartBar dataKey="transferencia" stackId="a" />
+          </BarChart>
+        </ChartContainer>
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <Text size={17} weight="semibold">Lo que paga la gasolinera por cobrar</Text>
+        <Text size={13} className="text-secondary">Tasa de descuento promedio, julio 2026 (Banxico). El sector reporta costos totales de 3 %–4 % con terminales y cargos fijos.</Text>
+        <BarList data={comisiones} />
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <Text size={17} weight="semibold">Estructura del mercado</Text>
+        <Text size={13} className="text-secondary">Mercado fragmentado: los 100 mayores permisionarios operan ~20 % de las estaciones; el resto son grupos medianos y pequeños sin sistemas propios, el cliente objetivo.</Text>
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div className="flex flex-col gap-2">
+            <Text size={13} weight="medium">Marca de la estación (mayo 2026)</Text>
+            <SegmentedBar segments={[
+              { label: "Pemex", value: base.pemex, valueLabel: num(base.pemex), color: chartColors[0] },
+              { label: "392 marcas privadas", value: base.privadas, valueLabel: num(base.privadas), color: chartColors[1] },
+            ]} />
+            <SegmentedBar segments={[
+              { label: "Top 100 permisionarios", value: 3005, valueLabel: "3,005", color: chartColors[2] },
+              { label: "Resto de permisionarios", value: 15053 - 3005, valueLabel: num(15053 - 3005), color: chartColors[3] },
+            ]} />
+          </div>
+          <div className="flex flex-col gap-2">
+            <Text size={13} weight="medium">Estados con más permisos (marzo 2026)</Text>
+            <BarList data={estados.map((s) => ({ ...s, valueLabel: num(s.value) }))} />
+          </div>
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <Text size={17} weight="semibold">Rieles de pago digital disponibles</Text>
+        <Table>
+          <TableHeader><TableRow><TableHead>Riel</TableHead><TableHead>Alcance</TableHead><TableHead>Operaciones</TableHead><TableHead>Lectura</TableHead></TableRow></TableHeader>
+          <TableBody>
+            {rieles.map((r) => (
+              <TableRow key={r.riel}><TableCell>{r.riel}</TableCell><TableCell>{r.usuarios}</TableCell><TableCell>{r.operaciones}</TableCell><TableCell>{r.lectura}</TableCell></TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <Text size={17} weight="semibold">Competencia</Text>
+        <Table stickyFirstColumn>
+          <TableHeader><TableRow><TableHead>Solución</TableHead><TableHead>Cómo paga el cliente</TableHead><TableHead>Costo para la estación</TableHead><TableHead>Hardware</TableHead><TableHead>Hueco que deja</TableHead></TableRow></TableHeader>
+          <TableBody>
+            {competidores.map((c) => (
+              <TableRow key={c.nombre}><TableCell>{c.nombre}</TableCell><TableCell>{c.tipo}</TableCell><TableCell>{c.costo}</TableCell><TableCell>{c.hardware}</TableCell><TableCell>{c.hueco}</TableCell></TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </section>
+
+      <Calculadora />
+
+      <section className="flex flex-col gap-3">
+        <Text size={17} weight="semibold">Riesgos de mercado</Text>
+        <Table>
+          <TableHeader><TableRow><TableHead>Riesgo</TableHead><TableHead>Nivel</TableHead><TableHead>Mitigación</TableHead></TableRow></TableHeader>
+          <TableBody>
+            <TableRow><TableCell>Pocos clientes usan CoDi hoy</TableCell><TableCell><Badge variant="destructive">Alto</Badge></TableCell><TableCell>QR alterno, guía de activación en bomba, tarjeta tokenizada en fase 2</TableCell></TableRow>
+            <TableRow><TableCell>Costo por transacción SPEI del proveedor</TableCell><TableCell><Badge variant="destructive">Alto</Badge></TableCell><TableCell>Cotizar 2–3 proveedores; mínimo por cobro</TableCell></TableRow>
+            <TableRow><TableCell>Reglas sectoriales aún no publicadas</TableCell><TableCell><Badge variant="warning">Medio</Badge></TableCell><TableCell>Seguir el DOF; arquitectura con varios rieles</TableCell></TableRow>
+            <TableRow><TableCell>Bancos o Mercado Pago lanzan algo similar</TableCell><TableCell><Badge variant="warning">Medio</Badge></TableCell><TableCell>Enfocarse en la operación de la estación: corte, contingencias, factura, flotillas</TableCell></TableRow>
+            <TableRow><TableCell>Conectividad en zonas rurales</TableCell><TableCell><Badge variant="warning">Medio</Badge></TableCell><TableCell>Modo offline y empezar en zonas urbanas</TableCell></TableRow>
+          </TableBody>
+        </Table>
+      </section>
+
+      <Footnote>
+        Fuentes: DOF (Ley de Economía Digital, 4-nov-2026; Acuerdo SHCP 177/2026, 27-nov-2026); PetroIntelligence (estaciones, mayo y marzo 2026); GasMapa (permisionarios, dic-2026); AMPES (113 M litros/día); PetroIntelligence/Infobae (precios 8-dic-2026); INEGI ENIF 2024; Banxico (tasas de descuento jul-2026; CoDi y DiMo 2025); Onexpo / Petróleo y Energía (48 % en efectivo, oct-2026); sitios de Petroverse, SelfGas, Uful, Edenred, Hidrosina, G500. El precio ponderado de $25/litro, el 40 % de efectivo y los escenarios de la calculadora son supuestos.
+      </Footnote>
+    </PageLayout>
+  );
+}
+render(<Report />);
+</script>
