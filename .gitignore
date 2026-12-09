@@ -1,0 +1,9 @@
+*.zip
+*.png
+node_modules/
+.next/
+.env.local
+.env*.local
+out/
+build/
+dist/
