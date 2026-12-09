@@ -19,6 +19,8 @@
 | Despachador | `keccak256(sal, despachadorId)` | Solo dentro de los hashes de la bitácora |
 | Empresa de flotillas | `empresaId` + contrato propio opcional | Reglas por vehículo y cierres mensuales |
 
+Si el cliente usa una tarjeta Tangem Wallet, su identificador puede ser la llave pública de esa tarjeta en lugar del hash del celular, y los puntos se asignan a esa dirección ([doc 7](07-integracion-tangem.md)).
+
 La sal secreta se guarda fuera de la cadena. Si un usuario pide borrar sus datos, se borran la sal y el registro en PostgreSQL; el hash que queda en la cadena ya no se puede ligar a la persona.
 
 ## Caso 1 — Bitácora a prueba de alteraciones (fase 2)

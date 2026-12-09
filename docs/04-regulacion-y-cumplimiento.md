@@ -31,3 +31,4 @@
 2. ¿Las reglas exigirán un tiempo máximo de cobro o un registro formal de contingencias?
 3. ¿Habrá incentivos o tope de comisiones para pagos digitales en gasolineras? El sector menciona que se prometió una reducción de comisiones que no se ha concretado.
 4. Si se activa el módulo blockchain (fases 2–3): ¿los puntos de lealtad on-chain sin valor monetario quedan fuera de la definición de activo virtual de la Ley Fintech y de la Circular 4/2019 de Banxico? ¿Basta con hashes seudónimos para cumplir con la ley de protección de datos?
+5. Si se integra Tangem Pay (doc 7): ¿qué tasa de descuento aplica el adquirente a una tarjeta Visa prepagada emitida en EE. UU.? ¿Cobrar con token guardado ligado al celular requiere algo más que PCI-DSS por medio del proveedor? ¿Aceptar USDC directo (opción descartada) generaría obligaciones antilavado o fiscales para la estación?
