@@ -21,7 +21,8 @@ El despachador captura el **número de celular** del cliente en una terminal And
 | 3 | [Arquitectura técnica](03-arquitectura.md) | Componentes, flujos, modelo de datos, API, seguridad |
 | 4 | [Regulación y cumplimiento](04-regulacion-y-cumplimiento.md) | Ley de Economía Digital, CoDi, Fintech, datos personales, CFDI |
 | 5 | [Roadmap, métricas y modelo de negocio](05-roadmap-metricas-negocio.md) | Plan de 12 semanas, KPIs, precios, costos, riesgos |
-| 6 | `analisis-de-mercado.html` | Análisis de mercado interactivo (tamaño, competencia, calculadora de ingresos) |
+| 6 | [Blockchain y smart contracts (opcional)](06-blockchain-fases-2-3.md) | Bitácora anclada, contratos de flotillas y lealtad en fases 2–3 |
+| 7 | `analisis-de-mercado.html` | Análisis de mercado interactivo (tamaño, competencia, calculadora de ingresos) |
 
 ## Decisiones clave del MVP
 

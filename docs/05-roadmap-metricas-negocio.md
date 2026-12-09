@@ -10,8 +10,8 @@
 | 9–12 | Piloto | 3–5 estaciones, 4 semanas; material en bomba ("Paga con tu celular"); medición semanal de KPIs; decisión de continuar, ajustar o detener |
 
 ### Fases posteriores
-- **Fase 2 (meses 4–6):** integración con control volumétrico, pago con tarjeta tokenizada, módulo de flotillas (límites por vehículo, una factura mensual).
-- **Fase 3 (meses 7–12):** lealtad y promociones, expansión a 100–300 estaciones, API para grupos gasolineros.
+- **Fase 2 (meses 4–6):** integración con control volumétrico, pago con tarjeta tokenizada, módulo de flotillas (límites por vehículo, una factura mensual). Opcional: bitácora anclada en blockchain ([doc 6](06-blockchain-fases-2-3.md)).
+- **Fase 3 (meses 7–12):** lealtad y promociones, expansión a 100–300 estaciones, API para grupos gasolineros. Opcional: smart contracts de flotillas y puntos de lealtad on-chain ([doc 6](06-blockchain-fases-2-3.md)).
 
 ## KPIs del piloto
 

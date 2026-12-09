@@ -30,3 +30,4 @@
 1. ¿Qué autoridad emitirá las reglas del sector de hidrocarburos y qué medios de pago reconocerá explícitamente?
 2. ¿Las reglas exigirán un tiempo máximo de cobro o un registro formal de contingencias?
 3. ¿Habrá incentivos o tope de comisiones para pagos digitales en gasolineras? El sector menciona que se prometió una reducción de comisiones que no se ha concretado.
+4. Si se activa el módulo blockchain (fases 2–3): ¿los puntos de lealtad on-chain sin valor monetario quedan fuera de la definición de activo virtual de la Ley Fintech y de la Circular 4/2019 de Banxico? ¿Basta con hashes seudónimos para cumplir con la ley de protección de datos?
