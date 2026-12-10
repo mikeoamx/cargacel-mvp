@@ -1,5 +1,6 @@
 import type { Cobro, Contingencia, Turno } from '@/lib/dominio/tipos'
 import { obtenerDb } from '@/lib/firebase/admin'
+import { exigirGerente } from '@/lib/servidor/acceso'
 import { idValido, ruta, sse } from '@/lib/servidor/api'
 import { expirarSiVencido, vistaCobro } from '@/lib/servidor/cobros'
 
@@ -14,6 +15,7 @@ function inicioDelDia(): string {
 /** Tiempo real del portal: cobros, contingencias y turnos de hoy. */
 export const GET = ruta(async (request, { params }) => {
     const estacionId = idValido(params.id, 'estación')
+    exigirGerente(request, estacionId)
     const db = await obtenerDb()
 
     return sse(request, (enviar) => {

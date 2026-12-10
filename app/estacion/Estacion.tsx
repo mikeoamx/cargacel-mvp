@@ -1,12 +1,15 @@
 'use client'
 
-import { useMemo, useState } from 'react'
-import { mensajeDe, pedir, useEventos } from '@/app/_componentes/api'
+import { useEffect, useMemo, useState } from 'react'
+import MenuAreas from '@/app/_componentes/MenuAreas'
+import { entrarAlArea, salirDelPortal, SESION_GERENTE } from '@/app/_componentes/areas'
+import { ErrorServidor, mensajeDe, pedir, useEventos } from '@/app/_componentes/api'
 import { MensajeError, NOMBRE_CANAL } from '@/app/_componentes/ui'
 import { ESTACION_ID } from '@/lib/dominio/constantes'
 import { calcularCorte, generarCsv, medianaSegundos, porcentajeAutorizacion, type Corte } from '@/lib/dominio/corte'
 import type { CobroVista, ContingenciaVista, EstadoCobro, Turno } from '@/lib/dominio/tipos'
 import { formatearCelular, formatearMonto } from '@/lib/dominio/utils'
+import EntradaGerente from './EntradaGerente'
 
 interface Datos {
     cobros: CobroVista[]
@@ -56,7 +59,46 @@ function Tabla({ columnas, vacio, children }: { columnas: string[]; vacio: strin
     )
 }
 
+/** Pide el PIN del gerente y, ya dentro, muestra el portal. */
 export default function Estacion() {
+    const [lista, setLista] = useState(false)
+    const [gerente, setGerente] = useState<string | null>(null)
+    const [mensaje, setMensaje] = useState('')
+
+    useEffect(() => {
+        entrarAlArea('estacion')
+        setGerente(sessionStorage.getItem(SESION_GERENTE))
+        setLista(true)
+    }, [])
+
+    if (!lista) return <main className="mx-auto max-w-6xl p-6">Cargando…</main>
+    if (!gerente) {
+        return (
+            <EntradaGerente
+                mensaje={mensaje}
+                alEntrar={(nombre) => {
+                    sessionStorage.setItem(SESION_GERENTE, nombre)
+                    setMensaje('')
+                    setGerente(nombre)
+                }}
+            />
+        )
+    }
+    return (
+        <Portal
+            gerente={gerente}
+            alSalir={(motivo) => {
+                salirDelPortal()
+                setMensaje(motivo)
+                setGerente(null)
+            }}
+        />
+    )
+}
+
+const SESION_VENCIDA = 'Tu sesión terminó. Entra de nuevo con tu PIN'
+
+function Portal({ gerente, alSalir }: { gerente: string; alSalir: (motivo: string) => void }) {
     const { datos, noExiste } = useEventos<Datos>(`/api/v1/estaciones/${ESTACION_ID}/eventos`)
     const [elegido, setElegido] = useState('')
     const [corte, setCorte] = useState<(Corte & { fin: string | null; turnoId: string }) | null>(null)
@@ -72,13 +114,13 @@ export default function Estacion() {
         [datos, turno?.id]
     )
 
-    if (!datos) {
-        return (
-            <main className="mx-auto max-w-6xl p-6">
-                {noExiste ? 'No se pudo abrir el portal. Recarga la página.' : 'Cargando…'}
-            </main>
-        )
-    }
+    // El servidor cortó el canal: la sesión venció o se cerró en otra pestaña.
+    useEffect(() => {
+        if (noExiste) alSalir(SESION_VENCIDA)
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [noExiste])
+
+    if (!datos) return <main className="mx-auto max-w-6xl p-6">Cargando…</main>
 
     async function pedirCorte(cerrar: boolean) {
         setOcupado(true)
@@ -87,6 +129,7 @@ export default function Estacion() {
             const url = `/api/v1/turnos/${turno!.id}/corte`
             setCorte({ ...(await pedir<Corte & { fin: string | null }>(url, cerrar ? {} : undefined)), turnoId: turno!.id })
         } catch (e) {
+            if (e instanceof ErrorServidor && e.status === 401) return alSalir(SESION_VENCIDA)
             setError(mensajeDe(e))
         } finally {
             setOcupado(false)
@@ -110,9 +153,12 @@ export default function Estacion() {
     return (
         <main className="mx-auto flex max-w-6xl flex-col gap-6 p-4 sm:p-8">
             <header className="flex flex-wrap items-end justify-between gap-3">
-                <div>
-                    <h1 className="text-3xl">CargaKey Estación</h1>
-                    <p className="text-gris">Gasolinera Texcoco</p>
+                <div className="flex items-center gap-3">
+                    <MenuAreas actual="estacion" />
+                    <div>
+                        <h1 className="text-2xl sm:text-3xl">CargaKey Estación</h1>
+                        <p className="text-gris">Gasolinera Texcoco · {gerente}</p>
+                    </div>
                 </div>
                 {turno && (
                     <div>

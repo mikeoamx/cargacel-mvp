@@ -38,6 +38,12 @@ export function idValido(valor: unknown, campo: string): string {
     return valor
 }
 
+export function pinDe(cuerpo: Record<string, any>): string {
+    const pin = String(cuerpo.pin ?? '')
+    if (!/^\d{4}$/.test(pin)) throw new ErrorApi(400, 'El PIN tiene 4 dígitos')
+    return pin
+}
+
 /** URL pública de la app, para los enlaces y QR que abre el celular del cliente. */
 export function urlBase(request: NextRequest): string {
     if (process.env.URL_PUBLICA) return process.env.URL_PUBLICA.replace(/\/$/, '')
@@ -46,6 +52,9 @@ export function urlBase(request: NextRequest): string {
         request.headers.get('x-forwarded-proto')?.split(',')[0] ?? request.nextUrl.protocol.replace(':', '')
     return `${protocolo}://${host}`
 }
+
+// Vercel corta las conexiones a los 5 minutos. Se cierra antes y el navegador se reconecta solo.
+const MAXIMO_SSE_MS = 4 * 60_000
 
 /** Respuesta Server-Sent Events. `iniciar` recibe cómo enviar y regresa cómo limpiar. */
 export function sse(request: NextRequest, iniciar: (enviar: (datos: unknown) => void) => () => void): Response {
@@ -57,12 +66,15 @@ export function sse(request: NextRequest, iniciar: (enviar: (datos: unknown) => 
             const escribir = (linea: string) => {
                 if (abierto) control.enqueue(texto.encode(linea))
             }
+            escribir('retry: 1000\n\n')
             const limpiar = iniciar((datos) => escribir(`data: ${JSON.stringify(datos)}\n\n`))
             const latido = setInterval(() => escribir(': sigo aquí\n\n'), 15_000)
+            const limite = setTimeout(() => terminar(), MAXIMO_SSE_MS)
             terminar = () => {
                 if (!abierto) return
                 abierto = false
                 clearInterval(latido)
+                clearTimeout(limite)
                 limpiar()
                 try {
                     control.close()

@@ -3,6 +3,7 @@ import { ESTACION_ID } from '@/lib/dominio/constantes'
 import { calcularCorte } from '@/lib/dominio/corte'
 import type { Cobro, Contingencia } from '@/lib/dominio/tipos'
 import { obtenerDb } from '@/lib/firebase/admin'
+import { exigirGerente } from '@/lib/servidor/acceso'
 import { ErrorApi, idValido, ruta } from '@/lib/servidor/api'
 import { aplicarEvento, expirarSiVencido, registrarEvento, vistaCobro } from '@/lib/servidor/cobros'
 
@@ -11,6 +12,7 @@ export const dynamic = 'force-dynamic'
 async function abrirTurno(request: NextRequest, id: string) {
     const turnoId = idValido(id, 'turno')
     const estacionId = idValido(request.nextUrl.searchParams.get('estacionId') ?? ESTACION_ID, 'estacionId')
+    exigirGerente(request, estacionId)
     const db = await obtenerDb()
     const ref = db.collection('estaciones').doc(estacionId).collection('turnos').doc(turnoId)
     const doc = await ref.get()

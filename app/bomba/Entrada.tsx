@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import MenuAreas from '@/app/_componentes/MenuAreas'
+import { CampoPersona, CampoPin } from '@/app/_componentes/acceso'
 import { mensajeDe, pedir } from '@/app/_componentes/api'
 import { MensajeError, Pantalla } from '@/app/_componentes/ui'
 import { ESTACION_ID } from '@/lib/dominio/constantes'
@@ -78,7 +80,7 @@ export default function Entrada({ mensaje, alEntrar }: { mensaje: string; alEntr
     }
 
     return (
-        <Pantalla titulo="CargaKey Bomba">
+        <Pantalla titulo="CargaKey Bomba" menu={<MenuAreas actual="bomba" />}>
             {!estacion ? (
                 <>
                     {!error && <p className="text-gris">Cargando…</p>}
@@ -87,39 +89,14 @@ export default function Entrada({ mensaje, alEntrar }: { mensaje: string; alEntr
             ) : (
                 <form onSubmit={entrar} className="flex flex-col gap-4">
                     <p className="text-gris">{estacion.nombreComercial}</p>
-                    <div>
-                        <label className="etiqueta" htmlFor="despachador">
-                            Despachador
-                        </label>
-                        <select
-                            id="despachador"
-                            className="input"
-                            value={despachadorId}
-                            onChange={(e) => setDespachadorId(e.target.value)}
-                        >
-                            {estacion.despachadores.map((d) => (
-                                <option key={d.id} value={d.id}>
-                                    {d.nombre}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
+                    <CampoPersona
+                        etiqueta="Despachador"
+                        personas={estacion.despachadores}
+                        valor={despachadorId}
+                        alElegir={setDespachadorId}
+                    />
                     <SelectorBomba bombas={estacion.bombas} valor={bombaId} alElegir={setBombaId} />
-                    <div>
-                        <label className="etiqueta" htmlFor="pin">
-                            PIN
-                        </label>
-                        <input
-                            id="pin"
-                            className="input text-center font-display text-2xl tracking-[0.5em]"
-                            type="password"
-                            inputMode="numeric"
-                            autoComplete="off"
-                            maxLength={4}
-                            value={pin}
-                            onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))}
-                        />
-                    </div>
+                    <CampoPin valor={pin} alEscribir={setPin} />
                     <MensajeError>{error}</MensajeError>
                     <button className="btn btn-primary" disabled={ocupado || pin.length !== 4}>
                         {ocupado ? 'Entrando…' : 'Abrir turno'}

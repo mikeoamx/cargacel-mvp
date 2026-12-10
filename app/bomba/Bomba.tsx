@@ -1,6 +1,8 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import MenuAreas from '@/app/_componentes/MenuAreas'
+import { entrarAlArea, SESION_BOMBA } from '@/app/_componentes/areas'
 import { ErrorRed, ErrorServidor, mensajeDe, pedir } from '@/app/_componentes/api'
 import { Aviso, NOMBRE_CANAL, Pantalla } from '@/app/_componentes/ui'
 import { CAUSAS_CONTINGENCIA, ESTACION_ID, FALLOS_PARA_CONTINGENCIA, LIMITE_COBRO_CENTAVOS } from '@/lib/dominio/constantes'
@@ -13,8 +15,6 @@ import Espera from './Espera'
 
 type Vista = 'captura' | 'confirmar' | 'espera' | 'ok' | 'fallo' | 'contingencia'
 type CobroNuevo = CobroVista & { url: string }
-
-const CLAVE_SESION = 'cargakey-sesion'
 
 interface Props {
     demo: boolean
@@ -42,12 +42,13 @@ export default function Bomba({ demo, tangem, segundosQr }: Props) {
 
     const guardarSesion = useCallback((nueva: Sesion | null) => {
         setSesion(nueva)
-        if (nueva) localStorage.setItem(CLAVE_SESION, JSON.stringify(nueva))
-        else localStorage.removeItem(CLAVE_SESION)
+        if (nueva) sessionStorage.setItem(SESION_BOMBA, JSON.stringify(nueva))
+        else sessionStorage.removeItem(SESION_BOMBA)
     }, [])
 
     useEffect(() => {
-        const previa = localStorage.getItem(CLAVE_SESION)
+        entrarAlArea('bomba')
+        const previa = sessionStorage.getItem(SESION_BOMBA)
         if (previa) setSesion(JSON.parse(previa))
         setHayRed(navigator.onLine)
         setLista(true)
@@ -166,7 +167,7 @@ export default function Bomba({ demo, tangem, segundosQr }: Props) {
         setVista('captura')
     }
 
-    if (!lista) return <Pantalla titulo="CargaKey Bomba">Cargando…</Pantalla>
+    if (!lista) return <Pantalla titulo="CargaKey Bomba" menu={<MenuAreas actual="bomba" />}>Cargando…</Pantalla>
     if (!sesion) {
         return (
             <Entrada
@@ -204,6 +205,7 @@ export default function Bomba({ demo, tangem, segundosQr }: Props) {
     return (
         <Pantalla
             titulo="CargaKey Bomba"
+            menu={<MenuAreas actual="bomba" />}
             pastilla={
                 <span className={`pastilla ${enLinea ? 'bg-zona text-cobalto-oscuro' : 'bg-mal-suave text-mal'}`}>
                     {enLinea ? 'En línea' : 'Sin conexión'}

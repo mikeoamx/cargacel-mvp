@@ -1,8 +1,10 @@
 import Link from 'next/link'
+import { CerrarSesiones } from './_componentes/MenuAreas'
 
 export default function Home() {
     return (
         <main className="flex min-h-screen items-center justify-center bg-cobalto p-4">
+            <CerrarSesiones />
             <div className="w-full max-w-md rounded-3xl bg-white p-8 shadow-2xl">
                 <h1 className="text-4xl">CargaKey</h1>
                 <p className="mb-8 mt-1 text-gris">Paga la gasolina con tu número de celular</p>

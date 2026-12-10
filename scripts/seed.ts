@@ -13,7 +13,7 @@ async function main() {
         return
     }
     await sembrar(await obtenerDb())
-    console.log('Seed listo: Gasolinera Texcoco, bombas 1–4, despachador Luis (PIN 1234)')
+    console.log('Seed listo: Gasolinera Texcoco, bombas 1–4, despachador Luis y gerente Juan (PIN 1234)')
 }
 
 main()

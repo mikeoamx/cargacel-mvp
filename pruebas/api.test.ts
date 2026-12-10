@@ -7,6 +7,8 @@ import { obtenerDb } from '@/lib/firebase/admin'
 import { generarFirmaHMAC } from '@/lib/proveedores/hmac'
 import { tarjetaProvider } from '@/lib/proveedores/tarjeta'
 import { POST as sesiones } from '@/app/api/v1/sesiones/route'
+import { POST as entrarPortal, DELETE as salirPortal } from '@/app/api/v1/gerencia/sesion/route'
+import { GET as eventosEstacion } from '@/app/api/v1/estaciones/[id]/eventos/route'
 import { GET as estacion } from '@/app/api/v1/estaciones/[id]/route'
 import { POST as crearCobro } from '@/app/api/v1/cobros/route'
 import { GET as verCobro } from '@/app/api/v1/cobros/[id]/route'
@@ -34,6 +36,16 @@ async function llamar(ruta: Ruta, { cuerpo, id = '', query = '', headers = {} }:
 
 const entrar = (pin = '1234') =>
     llamar(sesiones, { cuerpo: { estacionId, despachadorId: 'desp-luis', bombaId: '2', pin } })
+const loginGerente = (pin = '1234') =>
+    entrarPortal(
+        new NextRequest('http://localhost:3000/api', {
+            method: 'POST',
+            body: JSON.stringify({ estacionId, gerenteId: 'ger-juan', pin }),
+        }),
+        {}
+    )
+/** Cabecera con la sesión de Juan. */
+const gerente = async () => ({ cookie: (await loginGerente()).headers.get('set-cookie')!.split(';')[0] })
 async function cobrar(canal = 'notificacion', montoCentavos = 50000, celular = '5512345678') {
     const { json } = await entrar()
     return llamar(crearCobro, {
@@ -260,19 +272,19 @@ describe('corte de turno', () => {
         const a = (await cobrar()).json
         await llamar(respuesta, { id: a.id, cuerpo: { accion: 'autorizar' } })
         const b = (await cobrar('tangem', 45000)).json
-        expect((await llamar(hacerCorte, { id: turnoId, cuerpo: {} })).status).toBe(409)
+        expect((await llamar(hacerCorte, { id: turnoId, cuerpo: {}, headers: await gerente() })).status).toBe(409)
         await llamar(autorizarTangem, { cuerpo: { cobroId: b.id } })
 
-        const previa = (await llamar(verCorte, { id: turnoId })).json
+        const previa = (await llamar(verCorte, { id: turnoId, headers: await gerente() })).json
         expect(previa.fin).toBeNull()
         expect(await estado(a.id)).toBe('AUTORIZADO')
 
-        const r = await llamar(hacerCorte, { id: turnoId, cuerpo: {} })
+        const r = await llamar(hacerCorte, { id: turnoId, cuerpo: {}, headers: await gerente() })
         expect(r.json.autorizados.porCanal).toEqual({ notificacion: 50000, qr: 0, tangem: 45000 })
         expect(await estado(a.id)).toBe('CONCILIADO')
         const cuerpo = { estacionId, turnoId, bombaId: '2', montoCentavos: 100, celular: '5512345678' }
         expect((await llamar(crearCobro, { cuerpo })).status).toBe(401)
-        expect((await llamar(hacerCorte, { id: turnoId, cuerpo: {} })).json).toEqual(r.json)
+        expect((await llamar(hacerCorte, { id: turnoId, cuerpo: {}, headers: await gerente() })).json).toEqual(r.json)
     })
 })
 
@@ -294,5 +306,52 @@ describe('factura', () => {
         for (const malo of [{ rfc: 'XX' }, { regimen: 'x' }, { cp: '1' }]) {
             expect((await llamar(facturar, { cuerpo: { cobroId: json.id, ...fiscal, ...malo } })).status).toBe(400)
         }
+    })
+})
+
+describe('portal de estación', () => {
+    it('sin sesión de gerente no deja ver ni cerrar turnos', async () => {
+        const turnoId = (await entrar()).json.turnoId
+        expect((await llamar(eventosEstacion, { id: estacionId })).status).toBe(401)
+        expect((await llamar(verCorte, { id: turnoId })).status).toBe(401)
+        expect((await llamar(hacerCorte, { id: turnoId, cuerpo: {} })).status).toBe(401)
+    })
+
+    it('Juan entra con su PIN, en una cookie que el navegador no puede leer', async () => {
+        const r = await loginGerente()
+        expect(r.status).toBe(200)
+        expect(await r.json()).toEqual({ nombre: 'Juan' })
+        expect(r.headers.get('set-cookie')).toMatch(/HttpOnly/i)
+        expect(r.headers.get('set-cookie')).toMatch(/SameSite=strict/i)
+        const turnoId = (await entrar()).json.turnoId
+        expect((await llamar(verCorte, { id: turnoId, headers: await gerente() })).status).toBe(200)
+    })
+
+    it('bloquea a Juan al tercer PIN incorrecto, aunque luego escriba el bueno', async () => {
+        for (const esperado of [401, 401, 423]) expect((await loginGerente('0000')).status).toBe(esperado)
+        expect((await loginGerente()).status).toBe(423)
+        expect((await entrar()).status).toBe(200) // Luis no se bloquea
+    })
+
+    it('el PIN de Luis no abre el portal', async () => {
+        const r = await llamar(entrarPortal, { cuerpo: { estacionId, gerenteId: 'desp-luis', pin: '1234' } })
+        expect(r.status).toBe(401)
+    })
+
+    it('rechaza sesiones alteradas, de otra estación o vencidas', async () => {
+        const turnoId = (await entrar()).json.turnoId
+        const ver = async (cookie: string, query = '') => (await llamar(verCorte, { id: turnoId, query, headers: { cookie } })).status
+        const { cookie } = await gerente()
+        const [est, quien, vence, firma] = cookie.replace('cargakey-gerente=', '').split('.')
+        expect(await ver(`cargakey-gerente=${est}.${quien}.${Number(vence) + 1}.${firma}`)).toBe(401)
+        expect(await ver('cargakey-gerente=a.b.9999999999999.')).toBe(401)
+        expect(await ver(cookie, '?estacionId=otra-estacion')).toBe(401)
+        vi.spyOn(Date, 'now').mockReturnValue(Number(vence) + 1)
+        expect(await ver(cookie)).toBe(401)
+    })
+
+    it('al salir borra la sesión', async () => {
+        const r = await salirPortal(new NextRequest('http://localhost:3000/api', { method: 'DELETE' }), {})
+        expect(r.headers.get('set-cookie')).toMatch(/cargakey-gerente=;.*Max-Age=0/i)
     })
 })

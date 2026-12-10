@@ -23,6 +23,7 @@ Abre [http://localhost:3000](http://localhost:3000). **No necesitas configurar n
 
 - Estación: Gasolinera Texcoco, bombas 1–4, límite por cobro $5,000
 - Despachador: **Luis**, PIN **1234**
+- Gerente (portal): **Juan**, PIN **1234**
 
 Pruebas: `npm test`
 
@@ -33,7 +34,7 @@ Pruebas: `npm test`
 3. Cobra $300 y no respondas. A los 10 s aparece **Mostrar QR**.
 4. Cobra $450 con **Tangem Pay**. El cliente toca **Tocar tarjeta Tangem**.
 5. Activa **Simular sin conexión**, intenta cobrar dos veces y guarda la **contingencia**. Desactívalo: se envía sola.
-6. `/estacion`: **Generar corte de turno → Cerrar turno y conciliar**.
+6. Menú ☰ → **Portal de estación**: entra con Juan y 1234. **Generar corte de turno → Cerrar turno y conciliar**.
 
 **Con dos celulares:** en la misma red Wi-Fi, abre la bomba con la IP de tu computadora (`http://192.168.x.x:3000/bomba`), no con `localhost`, o el QR no abrirá en el otro celular.
 
@@ -82,6 +83,8 @@ Con Firebase App Hosting (requiere plan Blaze y el repo en GitHub):
 2. `npx firebase-tools apphosting:secrets:set cargakey-codi-webhook` y lo mismo con `cargakey-celular-pepper`
 3. `npx firebase-tools apphosting:backends:create`, eligiendo el repo
 4. Corre `npm run seed` en tu computadora con las credenciales de Firebase en `.env.local`.
+
+En Vercel: importa el repo y agrega `CODI_WEBHOOK_SECRET`, `CELULAR_PEPPER`, `DEMO_MODE=true`, `TANGEM_DEMO=true` y las tres variables `FIREBASE_*`.
 
 **Antes de usarlo con datos reales:** `/estacion` todavía no pide contraseña (la spec no lo incluye). Cualquiera con la URL puede ver ventas y cerrar turnos.
 

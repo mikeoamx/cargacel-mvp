@@ -1,11 +1,15 @@
 import type { ReactNode } from 'react'
 
-export function Pantalla({ titulo, pastilla, children }: { titulo: string; pastilla?: ReactNode; children: ReactNode }) {
+export function Pantalla(props: { titulo: string; menu?: ReactNode; pastilla?: ReactNode; children: ReactNode }) {
+    const { titulo, menu, pastilla, children } = props
     return (
         <main className="min-h-screen bg-zona/50 sm:py-8">
             <div className="mx-auto flex min-h-screen max-w-md flex-col bg-white sm:min-h-0 sm:rounded-3xl sm:shadow-xl">
                 <header className="flex items-center justify-between gap-2 border-b border-linea px-5 py-4">
-                    <h1 className="text-lg">{titulo}</h1>
+                    <div className="flex items-center gap-2">
+                        {menu}
+                        <h1 className="text-lg">{titulo}</h1>
+                    </div>
                     {pastilla}
                 </header>
                 <div className="flex flex-1 flex-col gap-4 p-5">{children}</div>
